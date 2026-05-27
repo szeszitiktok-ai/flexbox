@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flexbox Gyakorló – 11. osztály</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --accent: #7c6ff7;
+    --accent2: #f97bae;
+    --accent3: #5de4c7;
+    --text: #e8e8f0;
+    --muted: #7e7e9a;
+    --success: #5de4c7;
+    --error: #f97bae;
+    --warn: #ffda6b;
+    --code-bg: #13131a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent2); }
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .progress-track {
+    width: 180px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .score-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 99px;
+    color: var(--accent3);
+  }
+
+  /* Layout */
+  .app {
+    display: flex;
+    height: calc(100vh - 57px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 1rem 0;
+    flex-shrink: 0;
+  }
+  .sidebar-title {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 1rem 0.75rem;
+  }
+  .task-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.65rem 1rem;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    text-align: left;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .task-btn:hover { background: var(--surface2); color: var(--text); }
+  .task-btn.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+  .task-btn.done { color: var(--success); }
+  .task-btn.done .task-num { background: var(--success); color: var(--bg); }
+  .task-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    flex-shrink: 0;
+  }
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 1rem 1rem 0.5rem;
+    opacity: 0.7;
+  }
+
+  /* Main */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .task-area {
+    padding: 2rem;
+    display: flex;
+    gap: 2rem;
+    flex: 1;
+  }
+
+  /* Task card */
+  .task-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .task-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .task-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 99px;
+    color: var(--accent);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .task-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .task-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.6;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 0.85rem 1rem;
+  }
+  .task-desc strong { color: var(--text); }
+  .task-desc code {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    background: var(--code-bg);
+    color: var(--accent3);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Property reference pills */
+  .props-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .prop-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--accent3);
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .prop-pill:hover {
+    border-color: var(--accent3);
+    background: rgba(93,228,199,0.08);
+  }
+
+  /* Code editor */
+  .editor-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .editor-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .code-editor-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .code-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .dots { display: flex; gap: 5px; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .css-selector {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    padding: 12px 14px 0;
+    color: #7c6ff7;
+  }
+  .css-selector span { color: var(--muted); }
+  .css-fields {
+    padding: 4px 14px 12px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .css-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+  }
+  .css-prop { color: var(--accent2); }
+  .css-colon { color: var(--muted); }
+  .css-val {
+    color: var(--warn);
+    background: none;
+    border: none;
+    border-bottom: 1px dashed var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    width: 140px;
+    outline: none;
+    padding: 0 4px;
+    transition: border-color 0.15s;
+  }
+  .css-val:focus { border-color: var(--accent); }
+  .css-semi { color: var(--muted); }
+  .css-close { padding: 0 14px 12px; font-family: 'Space Mono', monospace; color: var(--muted); font-size: 0.82rem; }
+
+  /* Select input for property values */
+  .css-val-select {
+    color: var(--warn);
+    background: var(--code-bg);
+    border: none;
+    border-bottom: 1px dashed var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem;
+    outline: none;
+    padding: 0 4px;
+    transition: border-color 0.15s;
+    cursor: pointer;
+  }
+  .css-val-select:focus { border-color: var(--accent); }
+  option { background: var(--surface2); }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #9490fa; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
+
+  /* Feedback */
+  .feedback {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .feedback.show { display: flex; }
+  .feedback.success {
+    background: rgba(93,228,199,0.1);
+    border: 1px solid rgba(93,228,199,0.3);
+    color: var(--success);
+  }
+  .feedback.error {
+    background: rgba(249,123,174,0.1);
+    border: 1px solid rgba(249,123,174,0.3);
+    color: var(--error);
+  }
+
+  /* Preview panel */
+  .preview-panel {
+    width: 380px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .preview-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .preview-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 200px;
+  }
+  .preview-title {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+  }
+  .preview-container {
+    background: rgba(124,111,247,0.08);
+    border: 2px dashed rgba(124,111,247,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    min-height: 140px;
+    position: relative;
+    transition: all 0.3s ease;
+  }
+  .preview-container.flex-display {
+    display: flex;
+  }
+  .prev-item {
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: #fff;
+    font-weight: 700;
+    transition: all 0.3s ease;
+  }
+  .prev-item:nth-child(2) { background: var(--accent2); }
+  .prev-item:nth-child(3) { background: var(--accent3); color: var(--bg); }
+  .prev-item:nth-child(4) { background: var(--warn); color: var(--bg); }
+
+  /* Target preview */
+  .target-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .target-title {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+  }
+  .target-container {
+    background: rgba(93,228,199,0.06);
+    border: 2px dashed rgba(93,228,199,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    min-height: 140px;
+    display: flex;
+    position: relative;
+  }
+  .tgt-item {
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    opacity: 0.55;
+    transition: all 0.3s;
+  }
+  .tgt-item:nth-child(1) { background: var(--accent); color: #fff; }
+  .tgt-item:nth-child(2) { background: var(--accent2); color: #fff; }
+  .tgt-item:nth-child(3) { background: var(--accent3); color: var(--bg); }
+  .tgt-item:nth-child(4) { background: var(--warn); color: var(--bg); }
+
+  /* Hint */
+  .hint-btn {
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hint-btn:hover { border-color: var(--warn); color: var(--warn); }
+  .hint-box {
+    background: rgba(255,218,107,0.07);
+    border: 1px solid rgba(255,218,107,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: var(--warn);
+    display: none;
+    font-family: 'Space Mono', monospace;
+    line-height: 1.6;
+  }
+  .hint-box.show { display: block; }
+
+  /* Next task button */
+  .next-btn {
+    display: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-start;
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,111,247,0.3); }
+  .next-btn.show { display: flex; align-items: center; gap: 8px; }
+
+  /* Cheatsheet */
+  .cheatsheet {
+    margin: 0 2rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .cheat-title {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .cheat-item {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cheat-prop {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+  .cheat-vals {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .cheat-vals span { color: var(--accent3); }
+
+  /* Completion screen */
+  .completion {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+  .completion.show { display: flex; }
+  .completion-emoji { font-size: 4rem; }
+  .completion-title {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .completion-sub { color: var(--muted); font-size: 1.1rem; }
+  .stars { display: flex; gap: 6px; font-size: 2rem; }
+
+  .scrollbar-thin::-webkit-scrollbar { width: 4px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">flex<span>box</span>.gyakorló</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <span id="progressText">0 / 12</span>
+    <div class="score-badge" id="scoreBadge">🏆 0 pont</div>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar scrollbar-thin" id="sidebar"></aside>
+  <main class="main scrollbar-thin" id="mainArea">
+    <div class="task-area" id="taskArea"></div>
+    <div class="completion" id="completion">
+      <div class="stars">⭐⭐⭐</div>
+      <div class="completion-title">Gratulálok! Teljesítetted az összes feladatot!</div>
+      <div class="completion-sub">Flexbox mesterré váltál. Készen állsz a Grid-re? 🚀</div>
+      <button class="btn btn-primary" onclick="restart()">Újrakezdés</button>
+    </div>
+    <div class="cheatsheet" id="cheatsheet">
+      <div class="cheat-title">📋 Flexbox összefoglaló</div>
+      <div class="cheat-grid">
+        <div class="cheat-item">
+          <div class="cheat-prop">display</div>
+          <div class="cheat-vals"><span>flex</span> | inline-flex</div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">flex-direction</div>
+          <div class="cheat-vals"><span>row</span> | row-reverse | <span>column</span> | column-reverse</div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">justify-content</div>
+          <div class="cheat-vals"><span>flex-start</span> | <span>flex-end</span> | <span>center</span> | <span>space-between</span> | <span>space-around</span> | <span>space-evenly</span></div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">align-items</div>
+          <div class="cheat-vals"><span>stretch</span> | <span>flex-start</span> | <span>flex-end</span> | <span>center</span> | <span>baseline</span></div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">flex-wrap</div>
+          <div class="cheat-vals"><span>nowrap</span> | <span>wrap</span> | wrap-reverse</div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">gap</div>
+          <div class="cheat-vals"><span>0</span> | 8px | 1rem | 16px 8px</div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">flex-grow / flex-shrink</div>
+          <div class="cheat-vals"><span>0</span> | <span>1</span> | 2 | 3...</div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">align-self (gyereken!)</div>
+          <div class="cheat-vals"><span>auto</span> | <span>flex-start</span> | <span>flex-end</span> | <span>center</span></div>
+        </div>
+        <div class="cheat-item">
+          <div class="cheat-prop">order (gyereken!)</div>
+          <div class="cheat-vals"><span>0</span> | -1 | 1 | 2...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const tasks = [
+  {
+    id: 1,
+    category: "Alapok",
+    title: "Flexbox bekapcsolása",
+    desc: "A <strong>flex konténer</strong> létrehozásának első lépése a <code>display: flex</code> beállítása. Kapcsold be a flexboxot a konténeren!",
+    hint: "display: flex;\n→ Ez teszi a konténert flex konténerré,\n   a gyerekei flex elemekké válnak.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "select", options: ["block","flex","inline","grid","inline-flex"], answer: "flex" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", flexDirection:"row" },
+    points: 5
+  },
+  {
+    id: 2,
+    category: "Alapok",
+    title: "Irány meghatározása",
+    desc: "A <code>flex-direction</code> határozza meg az <strong>irányát a főtengelynek</strong>. Rendezd az elemeket <strong>oszlopba</strong> (egymás alá)!",
+    hint: "flex-direction: column;\n→ Az elemek függőlegesen,\n   egymás alá kerülnek.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "flex-direction", type: "select", options: ["row","row-reverse","column","column-reverse"], answer: "column" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 80, h: 50 },
+    targetStyle: { display:"flex", flexDirection:"column", gap:"4px" },
+    points: 5
+  },
+  {
+    id: 3,
+    category: "Igazítás",
+    title: "Vízszintes középre igazítás",
+    desc: "A <code>justify-content</code> a <strong>főtengely mentén</strong> rendezi az elemeket. Igazítsd az elemeket <strong>középre</strong>!",
+    hint: "justify-content: center;\n→ Az összes elem a főtengely\n   közepére kerül.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "justify-content", type: "select", options: ["flex-start","flex-end","center","space-between","space-around","space-evenly"], answer: "center" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", justifyContent:"center" },
+    points: 8
+  },
+  {
+    id: 4,
+    category: "Igazítás",
+    title: "Egyenletes elosztás",
+    desc: "Oszd el az elemeket úgy, hogy <strong>egyenlő távolság</strong> legyen az elemek között és a széleken, de a széli elemek is kapjanak teret (nem nulla). Ehhez a <code>space-evenly</code> értéket használd!",
+    hint: "justify-content: space-evenly;\n→ Minden rés – a széleken is –\n   pontosan egyforma.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "justify-content", type: "select", options: ["flex-start","flex-end","center","space-between","space-around","space-evenly"], answer: "space-evenly" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", justifyContent:"space-evenly" },
+    points: 8
+  },
+  {
+    id: 5,
+    category: "Igazítás",
+    title: "Kereszttengely igazítás",
+    desc: "Az <code>align-items</code> a <strong>kereszttengely mentén</strong> (row esetén: függőlegesen) igazítja az elemeket. Igazítsd az elemeket a konténer <strong>aljára</strong>!",
+    hint: "align-items: flex-end;\n→ Minden elem a konténer\n   aljára kerül.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "align-items", type: "select", options: ["stretch","flex-start","flex-end","center","baseline"], answer: "flex-end" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", alignItems:"flex-end" },
+    points: 8
+  },
+  {
+    id: 6,
+    category: "Igazítás",
+    title: "Teljes középre igazítás",
+    desc: "Klasszikus CSS feladat: igazítsd az elemeket <strong>vízszintesen és függőlegesen is középre</strong> egyszerre! Két tulajdonságot kell beállítani.",
+    hint: "justify-content: center;\nalign-items: center;\n→ Mindkét tengelyen középre.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "justify-content", type: "select", options: ["flex-start","flex-end","center","space-between","space-around","space-evenly"], answer: "center" },
+      { prop: "align-items", type: "select", options: ["stretch","flex-start","flex-end","center","baseline"], answer: "center" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", justifyContent:"center", alignItems:"center" },
+    points: 10
+  },
+  {
+    id: 7,
+    category: "Tördelés",
+    title: "Flex-wrap – sortörés",
+    desc: "Ha <strong>túl sok elem</strong> van és nem férnek el egy sorban, a <code>flex-wrap: wrap</code> segítségével automatikusan <strong>új sorba törhetünk</strong>. Engedélyezd a sortörést!",
+    hint: "flex-wrap: wrap;\n→ Az elemek átmennek a következő\n   sorba, ha nem férnek el.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "flex-wrap", type: "select", options: ["nowrap","wrap","wrap-reverse"], answer: "wrap" }
+    ],
+    items: ["A","B","C","D"],
+    itemSize: { w: 100, h: 60 },
+    targetStyle: { display:"flex", flexWrap:"wrap" },
+    points: 8
+  },
+  {
+    id: 8,
+    category: "Rések",
+    title: "Térköz (gap)",
+    desc: "A <code>gap</code> tulajdonsággal könnyen adhatsz <strong>egyforma távolságot</strong> a flex elemek közé – margin nélkül! Állítsd be a rést <code>16px</code>-re!",
+    hint: "gap: 16px;\n→ Minden elem között pontosan\n   16 pixel rés lesz.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "gap", type: "select", options: ["0","4px","8px","16px","24px","32px"], answer: "16px" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", gap:"16px" },
+    points: 8
+  },
+  {
+    id: 9,
+    category: "Flex elemek",
+    title: "Fordított sorrend",
+    desc: "A <code>flex-direction: row-reverse</code> megfordítja az elemek <strong>sorrendjét</strong> – vizuálisan jobbról balra jelennek meg, de az HTML-ben változatlan marad.",
+    hint: "flex-direction: row-reverse;\n→ A sor iránya megfordul:\n   C - B - A sorrendben látszanak.",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "flex-direction", type: "select", options: ["row","row-reverse","column","column-reverse"], answer: "row-reverse" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    targetStyle: { display:"flex", flexDirection:"row-reverse" },
+    points: 8
+  },
+  {
+    id: 10,
+    category: "Flex elemek",
+    title: "Flex-grow – növekedés",
+    desc: "A <code>flex-grow</code> egy <strong>gyerek elemen</strong> állítható. Ha értéke 1, az elem kitölti a rendelkezésre álló szabad helyet. Állítsd be az <strong>összes elemen</strong> 1-re!",
+    hint: "Az összes elemen:\nflex-grow: 1;\n→ Arányosan kitöltik\n   a maradék helyet.",
+    selector: ".item",
+    fields: [
+      { prop: "flex-grow", type: "select", options: ["0","1","2","3"], answer: "1" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    containerStyle: { display:"flex" },
+    targetStyle: { display:"flex" },
+    targetItemStyle: { flexGrow:"1" },
+    points: 10
+  },
+  {
+    id: 11,
+    category: "Flex elemek",
+    title: "Align-self – egyedi igazítás",
+    desc: "Az <code>align-self</code> egy <strong>gyereken</strong> felülírja az <code>align-items</code> értékét. Igazítsd a <strong>B elemet</strong> az aljára, miközben a többi elem a tetején marad!",
+    hint: "A .b-item-en:\nalign-self: flex-end;\n→ Csak ez az egy elem\n   megy az aljára.",
+    selector: ".b-item",
+    fields: [
+      { prop: "align-self", type: "select", options: ["auto","flex-start","flex-end","center","stretch"], answer: "flex-end" }
+    ],
+    items: ["A","B","C"],
+    itemSize: { w: 60, h: 60 },
+    containerStyle: { display:"flex", alignItems:"flex-start" },
+    targetStyle: { display:"flex", alignItems:"flex-start" },
+    targetItemStyle: { alignSelf:"flex-end", itemIndex: 1 },
+    points: 12
+  },
+  {
+    id: 12,
+    category: "Komplex",
+    title: "Navigáció elrendezése",
+    desc: "Klasszikus navigációs sáv: a <strong>logó balra</strong>, a <strong>menüelemek jobbra</strong> kerüljenek, és legyenek <strong>függőlegesen középen</strong>! (2 tulajdonság kell)",
+    hint: "justify-content: space-between;\nalign-items: center;\n→ Ez a legelterjedtebb\n   navbar megoldás!",
+    selector: ".container",
+    fields: [
+      { prop: "display", type: "fixed", value: "flex" },
+      { prop: "justify-content", type: "select", options: ["flex-start","flex-end","center","space-between","space-around","space-evenly"], answer: "space-between" },
+      { prop: "align-items", type: "select", options: ["stretch","flex-start","flex-end","center","baseline"], answer: "center" }
+    ],
+    items: ["Logo","Főoldal","Rólunk","Kapcsolat"],
+    itemSize: { w: 55, h: 40 },
+    targetStyle: { display:"flex", justifyContent:"space-between", alignItems:"center" },
+    points: 15
+  }
+];
+
+let current = 0;
+let completedTasks = new Set();
+let totalScore = 0;
+let hintShown = false;
+
+function buildSidebar() {
+  const sb = document.getElementById('sidebar');
+  const categories = [...new Set(tasks.map(t => t.category))];
+  sb.innerHTML = '';
+  categories.forEach(cat => {
+    sb.innerHTML += `<div class="section-label">${cat}</div>`;
+    tasks.filter(t => t.category === cat).forEach(t => {
+      const done = completedTasks.has(t.id);
+      sb.innerHTML += `
+        <button class="task-btn ${current === tasks.indexOf(t) ? 'active' : ''} ${done ? 'done' : ''}" onclick="goTask(${tasks.indexOf(t)})">
+          <div class="task-num">${t.id}</div>
+          <span style="flex:1">${t.title}</span>
+          ${done ? '<span style="font-size:0.8rem">✓</span>' : ''}
+        </button>`;
+    });
+  });
+}
+
+function buildTask(idx) {
+  const t = tasks[idx];
+  const area = document.getElementById('taskArea');
+  hintShown = false;
+
+  const fieldsHtml = t.fields.map((f,i) => {
+    if (f.type === 'fixed') {
+      return `<div class="css-row">
+        <span class="css-prop">${f.prop}</span>
+        <span class="css-colon">:</span>
+        <span style="font-family:'Space Mono',monospace;font-size:0.82rem;color:var(--accent3);padding:0 4px">${f.value}</span>
+        <span class="css-semi">;</span>
+      </div>`;
+    }
+    if (f.type === 'select') {
+      const opts = f.options.map(o => `<option value="${o}" ${o === f.options[0] ? '' : ''}>${o}</option>`).join('');
+      return `<div class="css-row">
+        <span class="css-prop">${f.prop}</span>
+        <span class="css-colon">:</span>
+        <select class="css-val-select" data-field="${i}" onchange="updatePreview(${idx})">
+          <option value="">-- válassz --</option>
+          ${opts}
+        </select>
+        <span class="css-semi">;</span>
+      </div>`;
+    }
+    return '';
+  }).join('');
+
+  const itemLabels = t.items;
+  const iSize = t.itemSize;
+
+  // Target visual
+  let targetCss = Object.entries(t.targetStyle).map(([k,v]) => `${camelToKebab(k)}:${v}`).join(';');
+  let targetItemsCss = '';
+  if (t.targetItemStyle) {
+    if (t.targetItemStyle.itemIndex !== undefined) {
+      targetItemsCss = `nth-${t.targetItemStyle.itemIndex}`;
+    } else {
+      targetItemsCss = Object.entries(t.targetItemStyle).filter(([k]) => k !== 'itemIndex').map(([k,v]) => `${camelToKebab(k)}:${v}`).join(';');
+    }
+  }
+
+  const tgtItems = itemLabels.map((lbl,i) => {
+    let style = `width:${iSize.w}px;height:${iSize.h}px;`;
+    if (t.targetItemStyle) {
+      if (t.targetItemStyle.itemIndex !== undefined) {
+        if (i === t.targetItemStyle.itemIndex) {
+          const es = Object.entries(t.targetItemStyle).filter(([k])=>k!=='itemIndex').map(([k,v])=>`${camelToKebab(k)}:${v}`).join(';');
+          style += es;
+        }
+      } else {
+        style += targetItemsCss;
+      }
+    }
+    return `<div class="tgt-item" style="${style}">${lbl}</div>`;
+  }).join('');
+
+  const prevItems = itemLabels.map(lbl =>
+    `<div class="prev-item" id="pi-${idx}-${lbl}" style="width:${iSize.w}px;height:${iSize.h}px">${lbl}</div>`
+  ).join('');
+
+  area.innerHTML = `
+    <div class="task-card">
+      <div class="task-header">
+        <div class="task-badge">Feladat ${t.id} / ${tasks.length}</div>
+        <div class="task-title">${t.title}</div>
+      </div>
+      <div class="task-desc">${t.desc}</div>
+
+      <div class="editor-block">
+        <div class="editor-label">CSS szerkesztő</div>
+        <div class="code-editor-wrap">
+          <div class="code-header">
+            <div class="dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+            <span>style.css</span>
+          </div>
+          <div class="css-selector">${t.selector} <span>{</span></div>
+          <div class="css-fields">${fieldsHtml}</div>
+          <div class="css-close">}</div>
+        </div>
+      </div>
+
+      <div id="feedback-${idx}" class="feedback"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="checkTask(${idx})">✓ Ellenőrzés</button>
+        <button class="btn btn-secondary" onclick="resetTask(${idx})">↺ Reset</button>
+        <button class="hint-btn" onclick="toggleHint(${idx})">💡 Segítség</button>
+      </div>
+      <div class="hint-box" id="hint-${idx}">${t.hint.replace(/\n/g,'<br>')}</div>
+      <button class="next-btn" id="next-${idx}" onclick="nextTask(${idx})">Következő feladat →</button>
+    </div>
+
+    <div class="preview-panel">
+      <div class="preview-box">
+        <div class="preview-title">// az én megoldásom</div>
+        <div class="preview-container flex-display" id="prev-cont-${idx}" style="gap:4px">
+          ${prevItems}
+        </div>
+      </div>
+      <div class="target-box">
+        <div class="target-title">// cél elrendezés</div>
+        <div class="target-container" style="gap:4px; ${targetCss}">
+          ${tgtItems}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Container style for tasks that need pre-set container style
+  if (t.containerStyle) {
+    const pc = document.getElementById(`prev-cont-${idx}`);
+    Object.entries(t.containerStyle).forEach(([k,v]) => pc.style[k] = v);
+  }
+}
+
+function updatePreview(idx) {
+  const t = tasks[idx];
+  const pc = document.getElementById(`prev-cont-${idx}`);
+  const selects = document.querySelectorAll(`[data-field]`);
+
+  // Reset to base
+  if (t.containerStyle) {
+    Object.entries(t.containerStyle).forEach(([k,v]) => pc.style[k] = v);
+  } else {
+    pc.style.cssText = 'background:rgba(124,111,247,0.08);border:2px dashed rgba(124,111,247,0.3);border-radius:8px;padding:12px;min-height:140px;position:relative;gap:4px;';
+  }
+
+  selects.forEach(sel => {
+    const fi = parseInt(sel.dataset.field);
+    const f = t.fields[fi];
+    const val = sel.value;
+    if (!val) return;
+    const cssProp = camelFromKebab(f.prop);
+    pc.style[cssProp] = val;
+  });
+
+  // Handle item-level properties
+  if (t.selector === '.item' || t.selector === '.b-item') {
+    const items = pc.querySelectorAll('.prev-item');
+    selects.forEach(sel => {
+      const fi = parseInt(sel.dataset.field);
+      const f = t.fields[fi];
+      const val = sel.value;
+      if (!val) return;
+      const cssProp = camelFromKebab(f.prop);
+      if (t.selector === '.b-item') {
+        items[1].style[cssProp] = val;
+      } else {
+        items.forEach(item => item.style[cssProp] = val);
+      }
+    });
+  }
+}
+
+function checkTask(idx) {
+  const t = tasks[idx];
+  const selects = document.querySelectorAll(`[data-field]`);
+  let allCorrect = true;
+
+  selects.forEach(sel => {
+    const fi = parseInt(sel.dataset.field);
+    const f = t.fields[fi];
+    if (f.type === 'select') {
+      if (sel.value !== f.answer) allCorrect = false;
+    }
+  });
+
+  const fb = document.getElementById(`feedback-${idx}`);
+  fb.classList.remove('show','success','error');
+
+  if (allCorrect) {
+    fb.innerHTML = '🎉 Helyes! Tökéletesen beállítottad a flexboxot!';
+    fb.classList.add('show','success');
+    if (!completedTasks.has(t.id)) {
+      completedTasks.add(t.id);
+      totalScore += t.points;
+      document.getElementById('scoreBadge').textContent = `🏆 ${totalScore} pont`;
+      updateProgress();
+    }
+    document.getElementById(`next-${idx}`).classList.add('show');
+    buildSidebar();
+  } else {
+    fb.innerHTML = '❌ Nem egészen… Nézd meg a cél elrendezést, és próbáld újra!';
+    fb.classList.add('show','error');
+  }
+}
+
+function resetTask(idx) {
+  const selects = document.querySelectorAll(`[data-field]`);
+  selects.forEach(sel => sel.value = '');
+  const fb = document.getElementById(`feedback-${idx}`);
+  fb.classList.remove('show','success','error');
+  updatePreview(idx);
+}
+
+function toggleHint(idx) {
+  const hb = document.getElementById(`hint-${idx}`);
+  hb.classList.toggle('show');
+}
+
+function nextTask(idx) {
+  if (idx + 1 < tasks.length) {
+    goTask(idx + 1);
+  } else {
+    document.getElementById('taskArea').innerHTML = '';
+    document.getElementById('cheatsheet').style.display = 'none';
+    document.getElementById('completion').classList.add('show');
+  }
+}
+
+function goTask(idx) {
+  current = idx;
+  document.getElementById('completion').classList.remove('show');
+  document.getElementById('cheatsheet').style.display = '';
+  buildTask(idx);
+  buildSidebar();
+  document.getElementById('mainArea').scrollTo(0,0);
+}
+
+function updateProgress() {
+  const pct = Math.round((completedTasks.size / tasks.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${completedTasks.size} / ${tasks.length}`;
+}
+
+function restart() {
+  completedTasks.clear();
+  totalScore = 0;
+  current = 0;
+  document.getElementById('scoreBadge').textContent = '🏆 0 pont';
+  updateProgress();
+  document.getElementById('completion').classList.remove('show');
+  document.getElementById('cheatsheet').style.display = '';
+  buildTask(0);
+  buildSidebar();
+}
+
+function camelToKebab(str) {
+  return str.replace(/([A-Z])/g, m => '-' + m.toLowerCase());
+}
+function camelFromKebab(str) {
+  return str.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+}
+
+// Init
+buildSidebar();
+buildTask(0);
+</script>
+</body>
+</html>
